@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#dc8f2a">
+<title>วิไลเพลส</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Sarabun', sans-serif; box-sizing: border-box; }
+  :root { --brand: #dc8f2a; --brand-dark: #b87320; --brand-light: #fdf3e3; --bg: #f5f5f5; }
+  body { background: var(--bg); -webkit-tap-highlight-color: transparent; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; padding: env(safe-area-inset-bottom,0) 0 0; z-index: 100; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 6px; cursor: pointer; border: none; background: none; color: #9ca3af; font-size: 10px; font-family: 'Sarabun',sans-serif; gap: 2px; transition: color .15s; }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item.active { color: var(--brand); }
+  .page { display: none; min-height: 100vh; padding-bottom: 72px; }
+  .page.active { display: block; }
+  .page-header { background: var(--brand); padding: 16px 16px 12px; color: #fff; position: sticky; top: 0; z-index: 50; }
+  .page-header h1 { font-size: 18px; font-weight: 700; }
+  .page-header .sub { font-size: 12px; opacity: .8; margin-top: 1px; }
+  .card { background: #fff; border-radius: 12px; margin: 10px 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+  .card-sm { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 12px; }
+  .stat-box { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+  .stat-box .num { font-size: 26px; font-weight: 800; }
+  .stat-box .lbl { font-size: 12px; color: #6b7280; margin-top: 1px; }
+  .room-card { background: #fff; border-radius: 10px; padding: 12px 14px; margin: 6px 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); cursor: pointer; }
+  .room-badge { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+  .status-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .bill-card { background: #fff; border-radius: 10px; padding: 12px 14px; margin: 6px 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); cursor: pointer; }
+  .sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; display: none; opacity: 0; transition: opacity .25s; }
+  .sheet-overlay.open { display: block; }
+  .sheet-overlay.visible { opacity: 1; }
+  .sheet { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-radius: 20px 20px 0 0; z-index: 201; max-height: 92vh; overflow-y: auto; transform: translateY(100%); transition: transform .3s cubic-bezier(.32,.72,0,1); padding-bottom: env(safe-area-inset-bottom,20px); }
+  .sheet.open { transform: translateY(0); }
+  .sheet-handle { width: 36px; height: 4px; background: #d1d5db; border-radius: 2px; margin: 10px auto 0; }
+  .sheet-title { font-size: 16px; font-weight: 700; padding: 12px 16px 8px; border-bottom: 1px solid #f3f4f6; }
+  .sheet-body { padding: 12px 16px; }
+  label.field-lbl { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; margin-top: 10px; }
+  label.field-lbl:first-of-type { margin-top: 0; }
+  input.field, select.field, textarea.field { width: 100%; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 9px 11px; font-size: 14px; font-family: 'Sarabun',sans-serif; outline: none; background: #fafafa; color: #111; }
+  input.field:focus, select.field:focus, textarea.field:focus { border-color: var(--brand); background: #fff; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-primary { background: var(--brand); color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 700; font-family: 'Sarabun',sans-serif; cursor: pointer; width: 100%; margin-top: 12px; transition: background .15s; }
+  .btn-primary:active { background: var(--brand-dark); }
+  .btn-ghost { background: none; border: 1.5px solid var(--brand); color: var(--brand); border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 600; font-family: 'Sarabun',sans-serif; cursor: pointer; width: 100%; margin-top: 8px; }
+  .btn-sm { background: var(--brand); color: #fff; border: none; border-radius: 7px; padding: 6px 12px; font-size: 13px; font-weight: 600; font-family: 'Sarabun',sans-serif; cursor: pointer; }
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #1f2937; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 500; z-index: 500; transition: transform .3s; pointer-events: none; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err { background: #dc2626; }
+  .toast.ok { background: #16a34a; }
+  .empty { text-align: center; padding: 48px 20px; color: #9ca3af; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #9ca3af; padding: 10px 12px 4px; }
+  .info-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+  .info-row .lbl { color: #6b7280; }
+  .info-row .val { font-weight: 600; }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .filter-tabs { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .filter-tab { flex-shrink: 0; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1.5px solid #e5e7eb; background: #fff; color: #6b7280; cursor: pointer; }
+  .filter-tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- PAGE: หน้าหลัก -->
+<div class="page active" id="page-home">
+  <div class="page-header">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <h1>วิไลเพลส</h1>
+        <div class="sub" id="home-date">กำลังโหลด...</div>
+      </div>
+      <div style="text-align:right;font-size:12px;opacity:.9" id="home-month"></div>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-box"><div class="num" style="color:var(--brand)" id="stat-occupied">—</div><div class="lbl">ห้องมีผู้เช่า</div></div>
+    <div class="stat-box"><div class="num" style="color:#6b7280" id="stat-vacant">—</div><div class="lbl">ห้องว่าง</div></div>
+    <div class="stat-box"><div class="num" style="color:#16a34a" id="stat-received">—</div><div class="lbl">รับชำระแล้ว (฿)</div></div>
+    <div class="stat-box"><div class="num" style="color:#dc2626" id="stat-outstanding">—</div><div class="lbl">ค้างชำระ (฿)</div></div>
+  </div>
+  <div id="alert-overdue" style="display:none" class="card">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:20px">⚠️</span>
+      <div><div style="font-weight:700;color:#dc2626" id="alert-overdue-text"></div><div style="font-size:12px;color:#6b7280">กด "บิล" เพื่อดูรายละเอียด</div></div>
+    </div>
+  </div>
+  <div class="section-label">ทำรายการ</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px">
+    <button class="card-sm" style="text-align:center;cursor:pointer;border:none;width:100%" onclick="showSheet('sheet-addBill')"><div style="font-size:24px">📄</div><div style="font-size:13px;font-weight:600;margin-top:4px">ออกบิล</div></button>
+    <button class="card-sm" style="text-align:center;cursor:pointer;border:none;width:100%" onclick="showSheet('sheet-payBill')"><div style="font-size:24px">💳</div><div style="font-size:13px;font-weight:600;margin-top:4px">รับชำระ</div></button>
+    <button class="card-sm" style="text-align:center;cursor:pointer;border:none;width:100%" onclick="showSheet('sheet-expense')"><div style="font-size:24px">💸</div><div style="font-size:13px;font-weight:600;margin-top:4px">ค่าใช้จ่าย</div></button>
+    <button class="card-sm" style="text-align:center;cursor:pointer;border:none;width:100%" onclick="showSheet('sheet-maint')"><div style="font-size:24px">🔧</div><div style="font-size:13px;font-weight:600;margin-top:4px">ซ่อมบำรุง</div></button>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- PAGE: ห้อง -->
+<div class="page" id="page-rooms">
+  <div class="page-header"><h1>ห้องพัก</h1><div class="sub">วิไลเพลส · 17 ห้อง</div></div>
+  <div class="filter-tabs" id="room-filter-tabs">
+    <button class="filter-tab active" onclick="filterRooms(this,'all')">ทั้งหมด</button>
+    <button class="filter-tab" onclick="filterRooms(this,'มีผู้เช่า')">มีผู้เช่า</button>
+    <button class="filter-tab" onclick="filterRooms(this,'ว่าง')">ว่าง</button>
+    <button class="filter-tab" onclick="filterRooms(this,'ซ่อมบำรุง')">ซ่อมบำรุง</button>
+  </div>
+  <div id="rooms-list"><div class="empty">กำลังโหลด...</div></div>
+</div>
+
+<!-- PAGE: บิล -->
+<div class="page" id="page-bills">
+  <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div><h1>บิล & ใบแจ้งหนี้</h1><div class="sub">จัดการการเรียกเก็บเงิน</div></div>
+    <button class="btn-sm" onclick="showSheet('sheet-addBill')">+ ออกบิล</button>
+  </div>
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterBills(this,'all')">ทั้งหมด</button>
+    <button class="filter-tab" onclick="filterBills(this,'ยังไม่ชำระ')">ยังไม่ชำระ</button>
+    <button class="filter-tab" onclick="filterBills(this,'ชำระบางส่วน')">บางส่วน</button>
+    <button class="filter-tab" onclick="filterBills(this,'ชำระแล้ว')">ชำระแล้ว</button>
+    <button class="filter-tab" onclick="filterBills(this,'เกินกำหนด')">เกินกำหนด</button>
+  </div>
+  <div id="bills-list"><div class="empty">กำลังโหลด...</div></div>
+</div>
+
+<!-- PAGE: ชำระ -->
+<div class="page" id="page-pay">
+  <div class="page-header"><h1>ประวัติชำระเงิน</h1><div class="sub">ใบเสร็จ WLP-</div></div>
+  <div id="payments-list"><div class="empty">กำลังโหลด...</div></div>
+</div>
+
+<!-- PAGE: เพิ่มเติม -->
+<div class="page" id="page-more">
+  <div class="page-header"><h1>เพิ่มเติม</h1><div class="sub">วิไลเพลส</div></div>
+  <div class="section-label">ผู้เช่า</div>
+  <div class="card" onclick="showSheet('sheet-addTenant')" style="cursor:pointer;display:flex;align-items:center;gap:10px">
+    <span style="font-size:22px">👤</span>
+    <div><div style="font-weight:600">เพิ่มผู้เช่าใหม่</div><div style="font-size:12px;color:#6b7280">ลงทะเบียนผู้เช่าและผูกห้อง</div></div>
+    <span style="margin-left:auto;color:#9ca3af">›</span>
+  </div>
+  <div class="section-label">ซ่อมบำรุง</div>
+  <div class="card" onclick="toggleMaint()" style="cursor:pointer;display:flex;align-items:center;gap:10px">
+    <span style="font-size:22px">🔧</span>
+    <div><div style="font-weight:600">งานซ่อมบำรุง</div><div style="font-size:12px;color:#6b7280">ดูและเพิ่มงานซ่อม</div></div>
+    <span style="margin-left:auto;color:#9ca3af" id="maint-chevron">›</span>
+  </div>
+  <div id="maint-section" style="display:none">
+    <div id="maint-list"></div>
+    <button class="btn-primary" style="margin:4px 12px;width:calc(100% - 24px)" onclick="showSheet('sheet-maint')">+ แจ้งซ่อม</button>
+  </div>
+  <div class="section-label">ค่าใช้จ่าย</div>
+  <div class="card" onclick="showSheet('sheet-expense')" style="cursor:pointer;display:flex;align-items:center;gap:10px">
+    <span style="font-size:22px">💸</span>
+    <div><div style="font-weight:600">บันทึกค่าใช้จ่าย</div><div style="font-size:12px;color:#6b7280">ค่าซ่อม ค่าน้ำ ค่าไฟส่วนกลาง</div></div>
+    <span style="margin-left:auto;color:#9ca3af">›</span>
+  </div>
+  <div class="section-label">ระบบ</div>
+  <div class="card" style="cursor:pointer;display:flex;align-items:center;gap:10px" onclick="refreshAll()">
+    <span style="font-size:22px">🔄</span>
+    <div><div style="font-weight:600">รีเฟรชข้อมูล</div><div style="font-size:12px;color:#6b7280">โหลดข้อมูลใหม่จาก Google Sheets</div></div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>หน้าหลัก
+  </button>
+  <button class="nav-item" onclick="showPage('rooms',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>ห้อง
+  </button>
+  <button class="nav-item" onclick="showPage('bills',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>บิล
+  </button>
+  <button class="nav-item" onclick="showPage('pay',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>ชำระ
+  </button>
+  <button class="nav-item" onclick="showPage('more',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>เพิ่มเติม
+  </button>
+</nav>
+
+<!-- SHEET: ออกบิล -->
+<div class="sheet-overlay" id="overlay-addBill" onclick="hideSheet('sheet-addBill')"></div>
+<div class="sheet" id="sheet-addBill">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">📄 ออกบิลใหม่</div>
+  <div class="sheet-body">
+    <label class="field-lbl">ห้อง *</label>
+    <select class="field" id="bill-room" onchange="autoFillBill(this.value)"><option value="">— เลือกห้อง —</option></select>
+    <label class="field-lbl">ผู้เช่า</label>
+    <input class="field" id="bill-tenant" type="text" placeholder="ชื่อผู้เช่า" readonly style="background:#f9fafb">
+    <label class="field-lbl">ค่าเช่า (บาท) *</label>
+    <input class="field" id="bill-rent" type="number" placeholder="0">
+    <div class="section-label" style="padding:10px 0 4px;font-size:11px">มิเตอร์ไฟฟ้า</div>
+    <div class="row2">
+      <div><label class="field-lbl">มิเตอร์ก่อน</label><input class="field" id="bill-elec-prev" type="number" placeholder="0" oninput="calcBill()"></div>
+      <div><label class="field-lbl">มิเตอร์หลัง</label><input class="field" id="bill-elec-curr" type="number" placeholder="0" oninput="calcBill()"></div>
+    </div>
+    <div class="row2">
+      <div><label class="field-lbl">อัตรา (บาท/หน่วย)</label><input class="field" id="bill-elec-rate" type="number" placeholder="8" oninput="calcBill()"></div>
+      <div><label class="field-lbl">ค่าไฟรวม</label><input class="field" id="bill-elec-total" type="text" readonly style="background:#f9fafb;font-weight:700;color:var(--brand)"></div>
+    </div>
+    <div class="section-label" style="padding:10px 0 4px;font-size:11px">มิเตอร์น้ำ</div>
+    <div class="row2">
+      <div><label class="field-lbl">มิเตอร์ก่อน</label><input class="field" id="bill-water-prev" type="number" placeholder="0" oninput="calcBill()"></div>
+      <div><label class="field-lbl">มิเตอร์หลัง</label><input class="field" id="bill-water-curr" type="number" placeholder="0" oninput="calcBill()"></div>
+    </div>
+    <div class="row2">
+      <div><label class="field-lbl">อัตรา (บาท/หน่วย)</label><input class="field" id="bill-water-rate" type="number" placeholder="20" oninput="calcBill()"></div>
+      <div><label class="field-lbl">ค่าน้ำรวม</label><input class="field" id="bill-water-total" type="text" readonly style="background:#f9fafb;font-weight:700;color:var(--brand)"></div>
+    </div>
+    <div class="section-label" style="padding:10px 0 4px;font-size:11px">ค่าบริการอื่น</div>
+    <div class="row2">
+      <div><label class="field-lbl">ค่าเช่าแอร์</label><input class="field" id="bill-ac" type="number" placeholder="0" oninput="calcBill()"></div>
+      <div><label class="field-lbl">ค่าอินเทอร์เน็ต</label><input class="field" id="bill-internet" type="number" placeholder="0" oninput="calcBill()"></div>
+    </div>
+    <div class="row2">
+      <div><label class="field-lbl">ค่าที่จอดรถ</label><input class="field" id="bill-parking" type="number" placeholder="0" oninput="calcBill()"></div>
+      <div><label class="field-lbl">ค่าอื่นๆ</label><input class="field" id="bill-other" type="number" placeholder="0" oninput="calcBill()"></div>
+    </div>
+    <div class="row2">
+      <div><label class="field-lbl">ยอดค้างเดิม</label><input class="field" id="bill-prev-balance" type="number" placeholder="0" oninput="calcBill()"></div>
+      <div><label class="field-lbl">ส่วนลด</label><input class="field" id="bill-discount" type="number" placeholder="0" oninput="calcBill()"></div>
+    </div>
+    <div style="background:var(--brand-light);border-radius:10px;padding:12px;margin-top:10px;text-align:center">
+      <div style="font-size:12px;color:#6b7280">ยอดรวมทั้งสิ้น</div>
+      <div style="font-size:28px;font-weight:800;color:var(--brand)" id="bill-grand-total">฿0</div>
+    </div>
+    <label class="field-lbl">หมายเหตุ</label>
+    <textarea class="field" id="bill-notes" rows="2" placeholder="(ถ้ามี)"></textarea>
+    <button class="btn-primary" id="btn-add-bill" onclick="submitAddBill()">📄 ออกบิล</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- SHEET: ชำระบิล -->
+<div class="sheet-overlay" id="overlay-payBill" onclick="hideSheet('sheet-payBill')"></div>
+<div class="sheet" id="sheet-payBill">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">💳 รับชำระเงิน</div>
+  <div class="sheet-body">
+    <label class="field-lbl">เลขที่บิล *</label>
+    <input class="field" id="pay-billno" type="text" placeholder="BILL-202507-0001">
+    <label class="field-lbl">จำนวนเงิน *</label>
+    <input class="field" id="pay-amount" type="number" placeholder="0">
+    <label class="field-lbl">วิธีชำระ</label>
+    <select class="field" id="pay-method"><option>เงินสด</option><option>โอนธนาคาร</option><option>PromptPay</option><option>บัตรเครดิต</option></select>
+    <label class="field-lbl">อ้างอิงธนาคาร</label>
+    <input class="field" id="pay-ref" type="text" placeholder="เลขอ้างอิง (ถ้ามี)">
+    <button class="btn-primary" id="btn-pay" onclick="submitPay()">✅ ยืนยันรับชำระ</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- SHEET: ค่าใช้จ่าย -->
+<div class="sheet-overlay" id="overlay-expense" onclick="hideSheet('sheet-expense')"></div>
+<div class="sheet" id="sheet-expense">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">💸 บันทึกค่าใช้จ่าย</div>
+  <div class="sheet-body">
+    <label class="field-lbl">วันที่</label>
+    <input class="field" id="exp-date" type="date">
+    <label class="field-lbl">หมวดหมู่</label>
+    <select class="field" id="exp-cat"><option>ค่าซ่อมบำรุง</option><option>ค่าน้ำส่วนกลาง</option><option>ค่าไฟส่วนกลาง</option><option>ค่าทำความสะอาด</option><option>ค่าขยะ</option><option>ค่าอุปกรณ์</option><option>ค่าใช้จ่ายอื่น</option></select>
+    <label class="field-lbl">รายละเอียด *</label>
+    <input class="field" id="exp-desc" type="text" placeholder="รายละเอียด">
+    <label class="field-lbl">จำนวนเงิน (บาท) *</label>
+    <input class="field" id="exp-amount" type="number" placeholder="0">
+    <label class="field-lbl">วิธีชำระ</label>
+    <select class="field" id="exp-method"><option>เงินสด</option><option>โอนธนาคาร</option><option>บัตรเครดิต</option></select>
+    <label class="field-lbl">ผู้รับเงิน / ร้าน</label>
+    <input class="field" id="exp-supplier" type="text" placeholder="(ถ้ามี)">
+    <button class="btn-primary" id="btn-expense" onclick="submitExpense()">💸 บันทึก</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- SHEET: แจ้งซ่อม -->
+<div class="sheet-overlay" id="overlay-maint" onclick="hideSheet('sheet-maint')"></div>
+<div class="sheet" id="sheet-maint">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">🔧 แจ้งซ่อมบำรุง</div>
+  <div class="sheet-body">
+    <label class="field-lbl">ห้อง *</label>
+    <select class="field" id="maint-room"><option value="">— เลือกห้อง —</option><option value="ส่วนกลาง">ส่วนกลาง</option></select>
+    <label class="field-lbl">หมวดหมู่</label>
+    <select class="field" id="maint-cat"><option>ไฟฟ้า</option><option>ประปา</option><option>แอร์</option><option>ประตู/หน้าต่าง</option><option>เฟอร์นิเจอร์</option><option>อื่นๆ</option></select>
+    <label class="field-lbl">ปัญหา / อาการ *</label>
+    <input class="field" id="maint-title" type="text" placeholder="อธิบายปัญหา">
+    <label class="field-lbl">ความเร่งด่วน</label>
+    <select class="field" id="maint-priority"><option>ปกติ</option><option>ด่วน</option><option>เร่งด่วน</option></select>
+    <label class="field-lbl">แจ้งโดย</label>
+    <input class="field" id="maint-by" type="text" placeholder="ชื่อผู้แจ้ง">
+    <button class="btn-primary" id="btn-maint" onclick="submitMaint()">🔧 บันทึก</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- SHEET: เพิ่มผู้เช่า -->
+<div class="sheet-overlay" id="overlay-addTenant" onclick="hideSheet('sheet-addTenant')"></div>
+<div class="sheet" id="sheet-addTenant">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">👤 เพิ่มผู้เช่าใหม่</div>
+  <div class="sheet-body">
+    <label class="field-lbl">ห้อง *</label>
+    <select class="field" id="nt-room"><option value="">— เลือกห้องว่าง —</option></select>
+    <label class="field-lbl">ชื่อ-นามสกุล *</label>
+    <input class="field" id="nt-name" type="text" placeholder="คุณ ...">
+    <label class="field-lbl">โทรศัพท์</label>
+    <input class="field" id="nt-phone" type="tel" placeholder="08x-xxx-xxxx">
+    <div class="row2">
+      <div><label class="field-lbl">เริ่มสัญญา</label><input class="field" id="nt-start" type="date"></div>
+      <div><label class="field-lbl">สิ้นสุดสัญญา</label><input class="field" id="nt-end" type="date"></div>
+    </div>
+    <div class="row2">
+      <div><label class="field-lbl">ค่าเช่า (บาท)</label><input class="field" id="nt-rent" type="number" placeholder="0"></div>
+      <div><label class="field-lbl">ค่าประกัน (บาท)</label><input class="field" id="nt-deposit" type="number" placeholder="0"></div>
+    </div>
+    <div class="row2">
+      <div><label class="field-lbl">ค่าไฟ (บาท/หน่วย)</label><input class="field" id="nt-elec" type="number" placeholder="8"></div>
+      <div><label class="field-lbl">ค่าเช่าแอร์ (บาท)</label><input class="field" id="nt-ac" type="number" placeholder="500"></div>
+    </div>
+    <button class="btn-primary" id="btn-addTenant" onclick="submitAddTenant()">👤 บันทึกผู้เช่า</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- SHEET: ข้อมูลห้อง -->
+<div class="sheet-overlay" id="overlay-roomDetail" onclick="hideSheet('sheet-roomDetail')"></div>
+<div class="sheet" id="sheet-roomDetail">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="rd-title">ห้อง</div>
+  <div class="sheet-body" id="rd-body"></div>
+</div>
+
+<!-- SHEET: ข้อมูลบิล -->
+<div class="sheet-overlay" id="overlay-billDetail" onclick="hideSheet('sheet-billDetail')"></div>
+<div class="sheet" id="sheet-billDetail">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="bd-title">บิล</div>
+  <div class="sheet-body" id="bd-body"></div>
+</div>
+
+<script>
+const S = { rooms:[], bills:[], payments:[], roomFilter:'all', billFilter:'all' };
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (id==='rooms'  && !S.rooms.length)    loadRooms();
+  if (id==='bills'  && !S.bills.length)    loadBills();
+  if (id==='pay'    && !S.payments.length) loadPayments();
+}
+
+function showSheet(id) {
+  const sheet = document.getElementById(id);
+  const oid = id.replace('sheet-','');
+  const overlay = document.getElementById('overlay-'+oid);
+  overlay.classList.add('open');
+  requestAnimationFrame(() => { overlay.classList.add('visible'); sheet.classList.add('open'); });
+}
+function hideSheet(id) {
+  const sheet = document.getElementById(id);
+  const oid = id.replace('sheet-','');
+  const overlay = document.getElementById('overlay-'+oid);
+  sheet.classList.remove('open'); overlay.classList.remove('visible');
+  setTimeout(() => overlay.classList.remove('open'), 300);
+}
+
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast '+type;
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+const thb = n => Number(n||0).toLocaleString('th-TH');
+function dateInputToThai(v) { if(!v) return ''; const [y,m,d]=v.split('-'); return d+'/'+m+'/'+parseInt(y); }
+function todayInput() { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+const sColors = { 'มีผู้เช่า':{bg:'#dcfce7',fg:'#15803d'}, 'ว่าง':{bg:'#f3f4f6',fg:'#6b7280'}, 'ซ่อมบำรุง':{bg:'#fef3c7',fg:'#d97706'}, 'ทำความสะอาด':{bg:'#dbeafe',fg:'#1d4ed8'}, 'จอง':{bg:'#ede9fe',fg:'#7c3aed'} };
+const bColors = { 'ชำระแล้ว':{bg:'#dcfce7',fg:'#15803d'}, 'ยังไม่ชำระ':{bg:'#fee2e2',fg:'#dc2626'}, 'ชำระบางส่วน':{bg:'#fef3c7',fg:'#d97706'}, 'เกินกำหนด':{bg:'#fee2e2',fg:'#991b1b'} };
+const sc = s => sColors[s]||{bg:'#f3f4f6',fg:'#6b7280'};
+const bc = s => bColors[s]||{bg:'#f3f4f6',fg:'#6b7280'};
+
+// Dashboard
+function loadDashboard() {
+  google.script.run.withSuccessHandler(d => {
+    if (!d.ok) return;
+    document.getElementById('home-date').textContent = 'วันนี้ '+d.today;
+    document.getElementById('home-month').textContent = d.monthLabel;
+    document.getElementById('stat-occupied').textContent = d.rooms.occupied;
+    document.getElementById('stat-vacant').textContent = d.rooms.vacant;
+    document.getElementById('stat-received').textContent = thb(d.finance.received);
+    document.getElementById('stat-outstanding').textContent = thb(d.finance.outstanding);
+    if (d.alerts.overdueCount > 0) {
+      document.getElementById('alert-overdue').style.display='block';
+      document.getElementById('alert-overdue-text').textContent='มี '+d.alerts.overdueCount+' บิลเกินกำหนดชำระ';
+    }
+  }).getDashboard();
+}
+
+// Rooms
+function loadRooms() {
+  document.getElementById('rooms-list').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  google.script.run.withSuccessHandler(r => {
+    if (!r.ok) { toast('โหลดห้องไม่สำเร็จ','err'); return; }
+    S.rooms = r.data;
+    renderRooms();
+    populateRoomSelects();
+  }).getRooms();
+}
+function renderRooms() {
+  const list = S.roomFilter==='all' ? S.rooms : S.rooms.filter(r=>r['สถานะ']===S.roomFilter);
+  const el = document.getElementById('rooms-list');
+  if (!list.length) { el.innerHTML='<div class="empty">ไม่พบห้อง</div>'; return; }
+  el.innerHTML = list.map(r => {
+    const c=sc(r['สถานะ']);
+    return `<div class="room-card" onclick='showRoomDetail(${JSON.stringify(r)})'>
+      <div class="room-badge" style="background:${c.bg};color:${c.fg}">${r['ห้อง']}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:15px">ห้อง ${r['ห้อง']} <span style="font-size:12px;color:#9ca3af;font-weight:400">ชั้น ${r['ชั้น']}</span></div>
+        <div style="font-size:13px;color:#374151">${r['ผู้เช่าปัจจุบัน']||'—'}</div>
+        <div style="font-size:12px;color:#6b7280">฿${thb(r['ค่าเช่า/เดือน'])}/เดือน</div>
+      </div>
+      <span class="status-pill" style="background:${c.bg};color:${c.fg}">${r['สถานะ']}</span>
+    </div>`;
+  }).join('');
+}
+function filterRooms(btn,val) {
+  S.roomFilter=val;
+  document.querySelectorAll('#room-filter-tabs .filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderRooms();
+}
+function showRoomDetail(r) {
+  const c=sc(r['สถานะ']);
+  document.getElementById('rd-title').textContent='ห้อง '+r['ห้อง']+' — '+r['สถานะ'];
+  document.getElementById('rd-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="room-badge" style="background:${c.bg};color:${c.fg};width:54px;height:54px;font-size:18px">${r['ห้อง']}</div>
+      <div><div style="font-size:18px;font-weight:800">ห้อง ${r['ห้อง']}</div><span class="status-pill" style="background:${c.bg};color:${c.fg}">${r['สถานะ']}</span></div>
+    </div>
+    <div class="info-row"><span class="lbl">ชั้น</span><span class="val">${r['ชั้น']}</span></div>
+    <div class="info-row"><span class="lbl">ประเภท</span><span class="val">${r['ประเภท']}</span></div>
+    <div class="info-row"><span class="lbl">ค่าเช่า</span><span class="val">฿${thb(r['ค่าเช่า/เดือน'])}/เดือน</span></div>
+    <div class="info-row"><span class="lbl">ค่าประกัน</span><span class="val">฿${thb(r['ค่าประกัน'])}</span></div>
+    <div class="info-row"><span class="lbl">ผู้เช่า</span><span class="val">${r['ผู้เช่าปัจจุบัน']||'—'}</span></div>
+    ${r['โทรศัพท์ผู้เช่า']?`<div class="info-row"><span class="lbl">โทรศัพท์</span><span class="val"><a href="tel:${r['โทรศัพท์ผู้เช่า']}" style="color:var(--brand)">${r['โทรศัพท์ผู้เช่า']}</a></span></div>`:''}
+    ${r['สัญญาหมด']?`<div class="info-row"><span class="lbl">สัญญาหมด</span><span class="val">${r['สัญญาหมด']}</span></div>`:''}
+    <div style="margin-top:14px">
+      <div style="font-size:12px;font-weight:700;color:#9ca3af;margin-bottom:8px">เปลี่ยนสถานะ</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${['มีผู้เช่า','ว่าง','ซ่อมบำรุง','ทำความสะอาด'].map(s=>`<button onclick="changeRoomStatus('${r['ห้อง']}','${s}')" style="padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;font-family:'Sarabun',sans-serif;cursor:pointer;background:${s===r['สถานะ']?'var(--brand)':'#f3f4f6'};color:${s===r['สถานะ']?'#fff':'#374151'};border:none">${s}</button>`).join('')}
+      </div>
+    </div>
+    <button class="btn-primary" style="margin-top:12px" onclick="hideSheet('sheet-roomDetail');document.getElementById('bill-room').value='${r['ห้อง']}';autoFillBill('${r['ห้อง']}');showSheet('sheet-addBill')">📄 ออกบิลห้องนี้</button>
+  `;
+  showSheet('sheet-roomDetail');
+}
+function changeRoomStatus(room,status) {
+  google.script.run.withSuccessHandler(r=>{
+    if(r.ok){toast('อัพเดทสถานะสำเร็จ ✅');hideSheet('sheet-roomDetail');loadRooms();}
+    else toast('เกิดข้อผิดพลาด','err');
+  }).updateRoomStatus(room,status);
+}
+
+// Bills
+function loadBills() {
+  document.getElementById('bills-list').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  google.script.run.withSuccessHandler(r=>{
+    if(!r.ok){toast('โหลดบิลไม่สำเร็จ','err');return;}
+    S.bills=r.data.reverse(); renderBills();
+  }).getBills();
+}
+function renderBills() {
+  const list=S.billFilter==='all'?S.bills:S.bills.filter(b=>b['สถานะ']===S.billFilter);
+  const el=document.getElementById('bills-list');
+  if(!list.length){el.innerHTML='<div class="empty">ไม่พบบิล</div>';return;}
+  el.innerHTML=list.map(b=>{
+    const c=bc(b['สถานะ']);
+    return `<div class="bill-card" onclick='showBillDetail(${JSON.stringify(b)})'>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-weight:700;font-size:14px">${b['เลขที่บิล']}</div>
+          <div style="font-size:13px;color:#374151;margin-top:2px">ห้อง ${b['ห้อง']} · ${b['ผู้เช่า']||'—'}</div>
+          <div style="font-size:12px;color:#9ca3af;margin-top:1px">ออก ${b['วันที่ออก']} · ครบ ${b['วันครบกำหนด']}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:17px;font-weight:800;color:var(--brand)">฿${thb(b['ยอดรวม'])}</div>
+          <span class="status-pill" style="background:${c.bg};color:${c.fg}">${b['สถานะ']}</span>
+        </div>
+      </div>
+      ${Number(b['ยอดค้าง']||0)>0&&b['สถานะ']!=='ชำระแล้ว'?`<div style="font-size:12px;color:#dc2626;margin-top:6px;font-weight:600">ค้างชำระ ฿${thb(b['ยอดค้าง'])}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function filterBills(btn,val) {
+  S.billFilter=val;
+  document.querySelectorAll('#page-bills .filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderBills();
+}
+function showBillDetail(b) {
+  const c=bc(b['สถานะ']);
+  document.getElementById('bd-title').textContent=b['เลขที่บิล'];
+  document.getElementById('bd-body').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div><div style="font-size:13px;color:#6b7280">${b['เลขที่ใบแจ้งหนี้']||''}</div><div style="font-size:18px;font-weight:800;color:var(--brand)">฿${thb(b['ยอดรวม'])}</div></div>
+      <span class="status-pill" style="background:${c.bg};color:${c.fg};font-size:13px;padding:4px 12px">${b['สถานะ']}</span>
+    </div>
+    <div class="info-row"><span class="lbl">ห้อง</span><span class="val">${b['ห้อง']}</span></div>
+    <div class="info-row"><span class="lbl">ผู้เช่า</span><span class="val">${b['ผู้เช่า']||'—'}</span></div>
+    <div class="info-row"><span class="lbl">รอบบิล</span><span class="val">${b['รอบบิล']||''}</span></div>
+    <div class="info-row"><span class="lbl">วันที่ออก</span><span class="val">${b['วันที่ออก']||''}</span></div>
+    <div class="info-row"><span class="lbl">ครบกำหนด</span><span class="val">${b['วันครบกำหนด']||''}</span></div>
+    <div style="height:1px;background:#f3f4f6;margin:8px 0"></div>
+    <div class="info-row"><span class="lbl">ค่าเช่า</span><span class="val">฿${thb(b['ค่าเช่า'])}</span></div>
+    ${Number(b['ค่าไฟ']||0)>0?`<div class="info-row"><span class="lbl">ค่าไฟ (${b['หน่วยไฟ']}×${b['อัตราค่าไฟ']})</span><span class="val">฿${thb(b['ค่าไฟ'])}</span></div>`:''}
+    ${Number(b['ค่าน้ำ']||0)>0?`<div class="info-row"><span class="lbl">ค่าน้ำ (${b['หน่วยน้ำ']}×${b['อัตราค่าน้ำ']})</span><span class="val">฿${thb(b['ค่าน้ำ'])}</span></div>`:''}
+    ${Number(b['ค่าเช่าแอร์']||0)>0?`<div class="info-row"><span class="lbl">ค่าเช่าแอร์</span><span class="val">฿${thb(b['ค่าเช่าแอร์'])}</span></div>`:''}
+    ${Number(b['ค่าอินเทอร์เน็ต']||0)>0?`<div class="info-row"><span class="lbl">ค่าอินเทอร์เน็ต</span><span class="val">฿${thb(b['ค่าอินเทอร์เน็ต'])}</span></div>`:''}
+    ${Number(b['ค่าที่จอดรถ']||0)>0?`<div class="info-row"><span class="lbl">ค่าที่จอดรถ</span><span class="val">฿${thb(b['ค่าที่จอดรถ'])}</span></div>`:''}
+    ${Number(b['ค่าอื่นๆ']||0)>0?`<div class="info-row"><span class="lbl">ค่าอื่นๆ</span><span class="val">฿${thb(b['ค่าอื่นๆ'])}</span></div>`:''}
+    ${Number(b['ยอดค้างเดิม']||0)>0?`<div class="info-row"><span class="lbl">ยอดค้างเดิม</span><span class="val">฿${thb(b['ยอดค้างเดิม'])}</span></div>`:''}
+    ${Number(b['ส่วนลด']||0)>0?`<div class="info-row"><span class="lbl">ส่วนลด</span><span class="val" style="color:#16a34a">-฿${thb(b['ส่วนลด'])}</span></div>`:''}
+    <div style="height:1px;background:#f3f4f6;margin:8px 0"></div>
+    <div class="info-row"><span class="lbl" style="font-weight:700">ชำระแล้ว</span><span class="val" style="color:#16a34a">฿${thb(b['ยอดชำระ'])}</span></div>
+    <div class="info-row"><span class="lbl" style="font-weight:700">คงค้าง</span><span class="val" style="color:#dc2626;font-size:18px">฿${thb(b['ยอดค้าง'])}</span></div>
+    ${b['วันชำระ']?`<div class="info-row"><span class="lbl">วันชำระ</span><span class="val">${b['วันชำระ']} · ${b['วิธีชำระ']||''}</span></div>`:''}
+    ${b['หมายเหตุ']?`<div style="background:#fdf8f0;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px;color:#4b5563">💬 ${b['หมายเหตุ']}</div>`:''}
+    <button class="btn-primary" onclick="openInvoice('${b['เลขที่บิล']}')">🖨️ ดู/พิมพ์ใบแจ้งหนี้</button>
+    <button class="btn-ghost" id="pdf-${b['เลขที่บิล'].replace(/-/g,'')}" onclick="downloadInvoicePDF('${b['เลขที่บิล']}','${b['เลขที่ใบแจ้งหนี้']||b['เลขที่บิล']}')">📥 ดาวน์โหลด PDF</button>
+    ${b['สถานะ']!=='ชำระแล้ว'?`<button class="btn-ghost" onclick="prefillPay('${b['เลขที่บิล']}','${b['ยอดค้าง']}')">💳 รับชำระบิลนี้</button>`:''}
+    <div style="height:8px"></div>
+  `;
+  showSheet('sheet-billDetail');
+}
+function openInvoice(billNo) {
+  toast('กำลังเปิดใบแจ้งหนี้...');
+  google.script.run.withSuccessHandler(r=>{
+    if(!r.ok){toast('เกิดข้อผิดพลาด','err');return;}
+    const w=window.open('','_blank');
+    w.document.write(r.html); w.document.close();
+  }).getInvoice(billNo);
+}
+function downloadInvoicePDF(billNo, filename) {
+  const safeId = billNo.replace(/-/g,'');
+  const btn = document.getElementById('pdf-'+safeId);
+  if(btn){ btn.textContent='⏳ กำลังสร้าง...'; btn.disabled=true; }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  google.script.run
+    .withSuccessHandler(r=>{
+      if(btn){ btn.textContent='📥 ดาวน์โหลด PDF'; btn.disabled=false; }
+      if(!r.ok){ toast('เกิดข้อผิดพลาด: '+r.error,'err'); return; }
+      try {
+        const bytes = Uint8Array.from(atob(r.data), c=>c.charCodeAt(0));
+        const blob = new Blob([bytes],{type:'application/pdf'});
+        const url = URL.createObjectURL(blob);
+        if(isIOS) {
+          window.open(url,'_blank');
+          setTimeout(()=>alert('📱 กด Share (กล่องลูกศรขึ้น) → Save to Files เพื่อบันทึก PDF'),600);
+        } else {
+          const a=document.createElement('a');
+          a.href=url; a.download=(filename||billNo)+'.pdf';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        toast('สร้าง PDF สำเร็จ ✅');
+      } catch(e){ toast('เปิด PDF ไม่ได้: '+e.message,'err'); }
+    })
+    .withFailureHandler(e=>{
+      if(btn){ btn.textContent='📥 ดาวน์โหลด PDF'; btn.disabled=false; }
+      toast('เกิดข้อผิดพลาด: '+e.message,'err');
+    })
+    .getInvoicePDF(billNo);
+}
+function prefillPay(billNo,amount) {
+  hideSheet('sheet-billDetail');
+  document.getElementById('pay-billno').value=billNo;
+  document.getElementById('pay-amount').value=amount;
+  showSheet('sheet-payBill');
+}
+
+// Payments
+function loadPayments() {
+  document.getElementById('payments-list').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  google.script.run.withSuccessHandler(r=>{
+    if(!r.ok){toast('โหลดไม่สำเร็จ','err');return;}
+    S.payments=r.data.reverse(); renderPayments();
+  }).getPayments();
+}
+function renderPayments() {
+  const el=document.getElementById('payments-list');
+  if(!S.payments.length){el.innerHTML='<div class="empty">ยังไม่มีประวัติการชำระ</div>';return;}
+  el.innerHTML=S.payments.map(p=>`
+    <div class="card" style="margin:6px 12px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:700;font-size:13px">${p['เลขที่ใบเสร็จ']}</div>
+        <div style="font-size:13px;margin-top:2px">ห้อง ${p['ห้อง']} · ${p['ผู้เช่า']||'—'}</div>
+        <div style="font-size:12px;color:#9ca3af">${p['วันที่']} · ${p['วิธีชำระ']||'—'}</div>
+        ${p['เลขที่บิล']?`<div style="font-size:11px;color:#6b7280">บิล: ${p['เลขที่บิล']}</div>`:''}
+      </div>
+      <div style="font-size:18px;font-weight:800;color:#16a34a;flex-shrink:0">฿${thb(p['จำนวนเงิน'])}</div>
+    </div>
+  `).join('');
+}
+
+// Add Bill
+function autoFillBill(roomNo) {
+  if(!roomNo) return;
+  google.script.run.withSuccessHandler(r=>{
+    if(!r.ok) return;
+    const t=r.data;
+    document.getElementById('bill-tenant').value=t['ชื่อ-นามสกุล']||'';
+    document.getElementById('bill-rent').value=t['ค่าเช่า']||'';
+    document.getElementById('bill-elec-rate').value=t['ค่าไฟ/หน่วย']||8;
+    document.getElementById('bill-water-rate').value=t['ค่าน้ำ/หน่วย']||20;
+    document.getElementById('bill-ac').value=t['ค่าเช่าแอร์']||0;
+    document.getElementById('bill-internet').value=t['ค่าอินเทอร์เน็ต']||0;
+    document.getElementById('bill-parking').value=t['ค่าที่จอดรถ']||0;
+    calcBill();
+  }).getTenantByRoom(roomNo);
+}
+function calcBill() {
+  const ep=Number(document.getElementById('bill-elec-prev').value)||0;
+  const ec=Number(document.getElementById('bill-elec-curr').value)||0;
+  const er=Number(document.getElementById('bill-elec-rate').value)||8;
+  const wp=Number(document.getElementById('bill-water-prev').value)||0;
+  const wc=Number(document.getElementById('bill-water-curr').value)||0;
+  const wr=Number(document.getElementById('bill-water-rate').value)||20;
+  const eu=Math.max(0,ec-ep); const wu=Math.max(0,wc-wp);
+  const et=eu*er; const wt=wu*wr;
+  document.getElementById('bill-elec-total').value=thb(et);
+  document.getElementById('bill-water-total').value=thb(wt);
+  const rent=Number(document.getElementById('bill-rent').value)||0;
+  const ac=Number(document.getElementById('bill-ac').value)||0;
+  const inet=Number(document.getElementById('bill-internet').value)||0;
+  const park=Number(document.getElementById('bill-parking').value)||0;
+  const other=Number(document.getElementById('bill-other').value)||0;
+  const prev=Number(document.getElementById('bill-prev-balance').value)||0;
+  const disc=Number(document.getElementById('bill-discount').value)||0;
+  document.getElementById('bill-grand-total').textContent='฿'+thb(rent+et+wt+ac+inet+park+other+prev-disc);
+}
+function submitAddBill() {
+  const room=document.getElementById('bill-room').value;
+  const rent=Number(document.getElementById('bill-rent').value);
+  if(!room||!rent){toast('กรุณากรอกห้องและค่าเช่า','err');return;}
+  const btn=document.getElementById('btn-add-bill');
+  btn.innerHTML='<span class="spinner"></span>'; btn.disabled=true;
+  google.script.run.withSuccessHandler(r=>{
+    btn.innerHTML='📄 ออกบิล'; btn.disabled=false;
+    if(!r.ok){toast(r.error,'err');return;}
+    toast('ออกบิลสำเร็จ ✅ '+r.billNo+' ยอด ฿'+thb(r.total));
+    hideSheet('sheet-addBill'); resetBillForm(); loadBills(); loadDashboard();
+  }).addBill({
+    room, rent,
+    tenant:document.getElementById('bill-tenant').value,
+    elecPrev:document.getElementById('bill-elec-prev').value,
+    elecCurr:document.getElementById('bill-elec-curr').value,
+    elecRate:document.getElementById('bill-elec-rate').value,
+    waterPrev:document.getElementById('bill-water-prev').value,
+    waterCurr:document.getElementById('bill-water-curr').value,
+    waterRate:document.getElementById('bill-water-rate').value,
+    acFee:document.getElementById('bill-ac').value,
+    internet:document.getElementById('bill-internet').value,
+    parking:document.getElementById('bill-parking').value,
+    other:document.getElementById('bill-other').value,
+    prevBalance:document.getElementById('bill-prev-balance').value,
+    discount:document.getElementById('bill-discount').value,
+    notes:document.getElementById('bill-notes').value,
+  });
+}
+function resetBillForm() {
+  ['bill-room','bill-tenant','bill-rent','bill-elec-prev','bill-elec-curr','bill-water-prev','bill-water-curr',
+   'bill-ac','bill-internet','bill-parking','bill-other','bill-prev-balance','bill-discount','bill-notes'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('bill-elec-rate').value=8;
+  document.getElementById('bill-water-rate').value=20;
+  document.getElementById('bill-elec-total').value='';
+  document.getElementById('bill-water-total').value='';
+  document.getElementById('bill-grand-total').textContent='฿0';
+}
+
+// Pay
+function submitPay() {
+  const billNo=document.getElementById('pay-billno').value.trim();
+  const amount=Number(document.getElementById('pay-amount').value);
+  if(!billNo||!amount){toast('กรุณากรอกเลขบิลและจำนวนเงิน','err');return;}
+  const btn=document.getElementById('btn-pay');
+  btn.innerHTML='<span class="spinner"></span>'; btn.disabled=true;
+  google.script.run.withSuccessHandler(r=>{
+    btn.innerHTML='✅ ยืนยันรับชำระ'; btn.disabled=false;
+    if(!r.ok){toast(r.error,'err');return;}
+    toast('รับชำระสำเร็จ ✅ '+r.receiptNo);
+    hideSheet('sheet-payBill');
+    document.getElementById('pay-billno').value='';
+    document.getElementById('pay-amount').value='';
+    loadBills(); loadPayments(); loadDashboard();
+  }).payBill(billNo,amount,document.getElementById('pay-method').value,document.getElementById('pay-ref').value);
+}
+
+// Expense
+function submitExpense() {
+  const desc=document.getElementById('exp-desc').value.trim();
+  const amount=Number(document.getElementById('exp-amount').value);
+  if(!desc||!amount){toast('กรุณากรอกรายละเอียดและจำนวนเงิน','err');return;}
+  const btn=document.getElementById('btn-expense');
+  btn.innerHTML='<span class="spinner"></span>'; btn.disabled=true;
+  google.script.run.withSuccessHandler(r=>{
+    btn.innerHTML='💸 บันทึก'; btn.disabled=false;
+    if(!r.ok){toast(r.error,'err');return;}
+    toast('บันทึกค่าใช้จ่ายสำเร็จ ✅');
+    hideSheet('sheet-expense');
+    ['exp-desc','exp-amount','exp-supplier'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('exp-date').value=todayInput();
+  }).recordExpense({
+    date:dateInputToThai(document.getElementById('exp-date').value),
+    category:document.getElementById('exp-cat').value,
+    description:desc, amount,
+    method:document.getElementById('exp-method').value,
+    supplier:document.getElementById('exp-supplier').value,
+  });
+}
+
+// Maintenance
+let maintLoaded=false;
+function toggleMaint() {
+  const sec=document.getElementById('maint-section');
+  const ch=document.getElementById('maint-chevron');
+  if(sec.style.display==='none') {
+    sec.style.display='block'; ch.textContent='∨';
+    if(!maintLoaded) loadMaintenance();
+  } else {
+    sec.style.display='none'; ch.textContent='›';
+  }
+}
+function loadMaintenance() {
+  document.getElementById('maint-list').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  google.script.run.withSuccessHandler(r=>{
+    maintLoaded=true;
+    if(!r.ok){toast('โหลดไม่สำเร็จ','err');return;}
+    const list=r.data.filter(m=>!['เสร็จสิ้น','ยกเลิก'].includes(m['สถานะ']));
+    if(!list.length){document.getElementById('maint-list').innerHTML='<div class="empty">ไม่มีงานซ่อมค้าง ✅</div>';return;}
+    document.getElementById('maint-list').innerHTML=list.map(m=>`
+      <div class="card" style="margin:6px 12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-size:12px;color:#9ca3af">${m['เลขที่']} · ห้อง ${m['ห้อง']}</div>
+            <div style="font-weight:700;margin-top:2px">${m['ปัญหา']}</div>
+            <div style="font-size:12px;color:#6b7280">${m['หมวดหมู่']} · ${m['วันที่แจ้ง']}</div>
+          </div>
+          <span class="status-pill" style="background:${m['ความเร่งด่วน']==='เร่งด่วน'?'#fee2e2':m['ความเร่งด่วน']==='ด่วน'?'#fef3c7':'#f3f4f6'};color:${m['ความเร่งด่วน']==='เร่งด่วน'?'#dc2626':m['ความเร่งด่วน']==='ด่วน'?'#d97706':'#6b7280'}">${m['ความเร่งด่วน']}</span>
+        </div>
+      </div>
+    `).join('');
+  }).getMaintenance();
+}
+function submitMaint() {
+  const room=document.getElementById('maint-room').value;
+  const title=document.getElementById('maint-title').value.trim();
+  if(!room||!title){toast('กรุณาเลือกห้องและระบุปัญหา','err');return;}
+  const btn=document.getElementById('btn-maint');
+  btn.innerHTML='<span class="spinner"></span>'; btn.disabled=true;
+  google.script.run.withSuccessHandler(r=>{
+    btn.innerHTML='🔧 บันทึก'; btn.disabled=false;
+    if(!r.ok){toast(r.error,'err');return;}
+    toast('แจ้งซ่อมสำเร็จ ✅ '+r.no);
+    hideSheet('sheet-maint');
+    document.getElementById('maint-title').value='';
+    maintLoaded=false;
+  }).addMaintenance({
+    room, category:document.getElementById('maint-cat').value,
+    title, priority:document.getElementById('maint-priority').value,
+    reportedBy:document.getElementById('maint-by').value,
+  });
+}
+
+// Add Tenant
+function submitAddTenant() {
+  const room=document.getElementById('nt-room').value;
+  const name=document.getElementById('nt-name').value.trim();
+  const rent=Number(document.getElementById('nt-rent').value);
+  if(!room||!name||!rent){toast('กรุณากรอกข้อมูลที่จำเป็น','err');return;}
+  const btn=document.getElementById('btn-addTenant');
+  btn.innerHTML='<span class="spinner"></span>'; btn.disabled=true;
+  google.script.run.withSuccessHandler(r=>{
+    btn.innerHTML='👤 บันทึกผู้เช่า'; btn.disabled=false;
+    if(!r.ok){toast(r.error,'err');return;}
+    toast('บันทึกผู้เช่าสำเร็จ ✅ '+r.id);
+    hideSheet('sheet-addTenant'); loadRooms(); loadDashboard();
+  }).addTenant({
+    room, name, phone:document.getElementById('nt-phone').value,
+    startDate:dateInputToThai(document.getElementById('nt-start').value),
+    endDate:dateInputToThai(document.getElementById('nt-end').value),
+    rent, deposit:Number(document.getElementById('nt-deposit').value)||0,
+    elecRate:Number(document.getElementById('nt-elec').value)||8,
+    acFee:Number(document.getElementById('nt-ac').value)||500,
+  });
+}
+
+// Populate selects
+function populateRoomSelects() {
+  const all=S.rooms.map(r=>r['ห้อง']);
+  const vacant=S.rooms.filter(r=>r['สถานะ']==='ว่าง').map(r=>r['ห้อง']);
+  ['bill-room','maint-room'].forEach(id=>{
+    const sel=document.getElementById(id);
+    // remove previously added dynamic options
+    while(sel.options.length>(id==='maint-room'?2:1)) sel.remove(sel.options.length-1);
+    all.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent='ห้อง '+r;sel.appendChild(o);});
+  });
+  const ntSel=document.getElementById('nt-room');
+  while(ntSel.options.length>1) ntSel.remove(1);
+  vacant.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent='ห้อง '+r;ntSel.appendChild(o);});
+}
+
+// Refresh
+function refreshAll() {
+  S.rooms=[]; S.bills=[]; S.payments=[]; maintLoaded=false;
+  loadDashboard();
+  const pid=document.querySelector('.page.active').id.replace('page-','');
+  if(pid==='rooms') loadRooms();
+  if(pid==='bills') loadBills();
+  if(pid==='pay')   loadPayments();
+  toast('รีเฟรชเรียบร้อย ✅');
+}
+
+// Init — single GAS call to reduce cold start time
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('exp-date').value=todayInput();
+  document.getElementById('bill-elec-rate').value=8;
+  document.getElementById('bill-water-rate').value=20;
+  google.script.run
+    .withSuccessHandler(r=>{
+      if(!r.ok) return;
+      // Dashboard
+      const d=r.dashboard;
+      if(d && d.ok){
+        document.getElementById('home-date').textContent='วันนี้ '+d.today;
+        document.getElementById('home-month').textContent=d.monthLabel;
+        document.getElementById('stat-occupied').textContent=d.rooms.occupied;
+        document.getElementById('stat-vacant').textContent=d.rooms.vacant;
+        document.getElementById('stat-received').textContent=thb(d.finance.received);
+        document.getElementById('stat-outstanding').textContent=thb(d.finance.outstanding);
+        if(d.alerts.overdueCount>0){
+          document.getElementById('alert-overdue').style.display='block';
+          document.getElementById('alert-overdue-text').textContent='มี '+d.alerts.overdueCount+' บิลเกินกำหนดชำระ';
+        }
+      }
+      // Rooms
+      if(r.rooms && r.rooms.ok){
+        S.rooms=r.rooms.data;
+        populateRoomSelects();
+      }
+    })
+    .getInitData();
+});
+</script>
+</body>
+</html>
